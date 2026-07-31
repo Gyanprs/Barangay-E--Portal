@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barangay e-Services Portal</title>
+    <!-- Tailwind CSS for modern layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js for smooth animations and transitions -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Ionicons for clean, modern icons -->
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <style>
+        /* Custom scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased" x-data="{ openDashboard: false, activeTab: 'request' }">
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/80 backdrop-blur-md">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+            <div class="flex items-center space-x-3">
+                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-white font-bold shadow-md">
+                 <img src="https://scontent.fmnl31-1.fna.fbcdn.net/v/t39.30808-1/302155338_458561066313930_6332510312824346779_n.jpg?stp=dst-jpg_tt6&cstp=mx2047x2048&ctp=s200x200&_nc_cat=105&ccb=1-7&_nc_sid=2d3e12&_nc_eui2=AeGv8HCEL8JnxbwNGni1711gxmDpvJc9_PrGYOm8lz38-hVdaDNCbg94lYTXMKjnURm261_4dTIVgyJvJsA62tKs&_nc_ohc=iZhEeeOA3QoQ7kNvwH-p9O2&_nc_oc=AdrC5biGZfk_CJtsWKj2WqfAxio-cjOhoUOZB1iV2Ydi-qDuwySJjTE6sPoKKQKc2ae3JSrRIqEOdU9USQxYWfH4&_nc_zt=24&_nc_ht=scontent.fmnl31-1.fna&_nc_gid=yv_YOmndMuEWlcAsSYKE4g&_nc_ss=7b2a8&oh=00_AQDVF-6Qk8ylnO8u1BMU7s8G8vbCz2HLR4s2ViIJ3LdJ8A&oe=6A5D78C0" alt="Barangay Milagrosa Logo">           
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-slate-900 leading-tight">Barangay Milagrosa</h1>
+                    <p class="text-xs text-slate-500">Official Community Portal</p>
+                </div>
+            </div>
+            
+            <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-600">
+                <a href="#updates" class="hover:text-blue-600 transition-colors">Updates & News</a>
+                <a href="#history" class="hover:text-blue-600 transition-colors">Our History</a>
+                <button 
+                    @click="openDashboard = true; activeTab = 'officials'" 
+                    class="hover:text-blue-600 transition-colors">
+                    Officials Directory
+                </button>
+            </nav>
+
+            <button 
+                @click="openDashboard = true" 
+                class="inline-flex items-center space-x-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-500/20 hover:bg-blue-700 active:scale-95 transition-all duration-150">
+                <ion-icon name="apps-outline" class="text-lg"></ion-icon>
+                <span>Launch Portal</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-blue-50 to-white py-20 px-6">
+        <div class="mx-auto max-w-7xl grid md:grid-cols-2 gap-12 items-center">
+            <div class="space-y-6">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-700/10">
+                    <span class="h-1.5 w-1.5 rounded-full bg-blue-600 animate-pulse"></span>
+                    Online Public Desk Open
+                </span>
+                <h2 class="text-4xl font-extrabold tracking-tight text-slate-900 md:text-5xl leading-tight">
+                    Accessible Barangay Services at Your Fingertips
+                </h2>
+                <p class="text-lg text-slate-600 leading-relaxed">
+                    Skip the long lines. Request certificates, file community reports, and stay connected with local government updates online.
+                </p>
+                <div class="flex flex-wrap gap-4 pt-2">
+                    <button 
+                        @click="openDashboard = true; activeTab = 'request'"
+                        class="rounded-xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white shadow-lg hover:bg-slate-800 active:scale-95 transition-all duration-150">
+                        Request Documents
+                    </button>
+                    <button 
+                        @click="openDashboard = true; activeTab = 'report'"
+                        class="rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 active:scale-95 transition-all duration-150">
+                        Report an Issue
+                    </button>
+                </div>
+            </div>
+            <div class="relative flex justify-center">
+                <div class="absolute inset-0 bg-blue-300/20 rounded-3xl blur-2xl transform scale-95 -z-10"></div>
+<img src="https://upload.wikimedia.org/wikipedia/commons/8/8e/9684Barangays_Cubao_Quezon_City_Landmarks_25.jpg" alt="Barangay Milagrosa Logo">            </div>
+        </div>
+    </section>
+
+    <!-- Updates & Announcements Section -->
+    <section id="updates" class="py-16 px-6 max-w-7xl mx-auto">
+        <div class="flex items-end justify-between mb-10">
+            <div>
+                <h3 class="text-2xl font-bold text-slate-900">Barangay Bulletins</h3>
+                <p class="text-sm text-slate-500 mt-1">Real-time announcements and event schedules</p>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+            <!-- Card 1 -->
+            <div class="group overflow-hidden rounded-2xl border border-slate-100 bg-white p-6 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1">
+                <div class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 mb-4">
+                    <ion-icon name="medkit-outline" class="text-xl"></ion-icon>
+                </div>
+                <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider block mb-1">Health Advisory</span>
+                <h4 class="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors">Free Vaccination Drive</h4>
+                <p class="text-slate-600 text-sm mt-2 leading-relaxed">
+                    A dental and vaccine mission will be hosted this Saturday, July 18, at the Pag-Asa Covered Court from 8:00 AM to 3:00 PM.
+                </p>
+                <div class="mt-4 pt-4 border-t border-slate-50 flex justify-between items-center text-xs text-slate-400">
+                    <span>Posted 2 hours ago</span>
+                    <span class="font-semibold text-slate-600">Read details →</span>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="group overflow-hidden rounded-2xl border border-slate-100 bg-white p-6 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1">
+                <div class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600 mb-4">
+                    <ion-icon name="rainy-outline" class="text-xl"></ion-icon>
+                </div>
+                <span class="text-xs font-semibold text-blue-600 uppercase tracking-wider block mb-1">Safety & Hazards</span>
+                <h4 class="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors">De-clogging Operations</h4>
+                <p class="text-slate-600 text-sm mt-2 leading-relaxed">
+                    BPSO teams are cleaning major storm drains ahead of the typhoon season. Please avoid parking on main drainage paths.
+                </p>
+                <div class="mt-4 pt-4 border-t border-slate-50 flex justify-between items-center text-xs text-slate-400">
+                    <span>Posted Yesterday</span>
+                    <span class="font-semibold text-slate-600">Read details →</span>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="group overflow-hidden rounded-2xl border border-slate-100 bg-white p-6 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1">
+                <div class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-purple-50 text-purple-600 mb-4">
+                    <ion-icon name="ribbon-outline" class="text-xl"></ion-icon>
+                </div>
+                <span class="text-xs font-semibold text-purple-600 uppercase tracking-wider block mb-1">Youth & SK</span>
+                <h4 class="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors">SK Sports Fest 2026</h4>
+                <p class="text-slate-600 text-sm mt-2 leading-relaxed">
+                    Registration for the Annual Inter-purok Basketball League is now open for residents aged 15-24. Sign-up at the SK center.
+                </p>
+                <div class="mt-4 pt-4 border-t border-slate-50 flex justify-between items-center text-xs text-slate-400">
+                    <span>Posted 3 days ago</span>
+                    <span class="font-semibold text-slate-600">Read details →</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- History Section with Timeline -->
+    <section id="history" class="bg-slate-100/60 py-20 px-6">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-16 space-y-3">
+                <h3 class="text-3xl font-bold tracking-tight text-slate-900">Our Shared Journey</h3>
+                <p class="text-slate-600">Tracing the roots and progress of Barangay Milagrosa</p>
+            </div>
+
+            <div class="relative border-l border-blue-200 ml-4 md:ml-32 space-y-12">
+                <!-- Timeline Item 1 -->
+                <div class="relative pl-8">
+                    <span class="absolute -left-3 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 ring-4 ring-white">
+                        <span class="h-2.5 w-2.5 rounded-full bg-white"></span>
+                    </span>
+                    <div class="absolute -left-32 top-1.5 hidden md:block text-right w-24">
+                        <span class="text-lg font-bold text-slate-900">1978</span>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                        <span class="text-xs font-bold text-blue-600 md:hidden">1978</span>
+                        <h4 class="text-lg font-semibold text-slate-900 mb-2">The Founding</h4>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Established as a small settlement of farming families. Presidential Decree officially recognized Pag-asa as an independent, self-governing administrative division.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Timeline Item 2 -->
+                <div class="relative pl-8">
+                    <span class="absolute -left-3 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 ring-4 ring-white">
+                        <span class="h-2.5 w-2.5 rounded-full bg-white"></span>
+                    </span>
+                    <div class="absolute -left-32 top-1.5 hidden md:block text-right w-24">
+                        <span class="text-lg font-bold text-slate-900">1995</span>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                        <span class="text-xs font-bold text-blue-600 md:hidden">1995</span>
+                        <h4 class="text-lg font-semibold text-slate-900 mb-2">Urban Sprout</h4>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            With commercial zoning expanded, schools and roads were built, transforming the farming settlement into a vibrant suburban residential hub.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Timeline Item 3 -->
+                <div class="relative pl-8">
+                    <span class="absolute -left-3 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 ring-4 ring-white">
+                        <span class="h-2.5 w-2.5 rounded-full bg-white"></span>
+                    </span>
+                    <div class="absolute -left-32 top-1.5 hidden md:block text-right w-24">
+                        <span class="text-lg font-bold text-slate-900">2026</span>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                        <span class="text-xs font-bold text-blue-600 md:hidden">2026</span>
+                        <h4 class="text-lg font-semibold text-slate-900 mb-2">Digital Modernization</h4>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Opening our digital e-Services system, bringing instant community support, online forms, and direct administrative communication straight to every resident.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dynamic Sliding Dashboard (Drawer Panel) -->
+    <div 
+        x-show="openDashboard" 
+        class="fixed inset-0 z-50 overflow-hidden" 
+        style="display: none;"
+        role="dialog" 
+        aria-modal="true">
+        
+        <div class="absolute inset-0 overflow-hidden">
+            <!-- Background Backdrop Overlay -->
+            <div 
+                x-show="openDashboard"
+                x-transition:enter="ease-in-out duration-300"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="ease-in-out duration-300"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                @click="openDashboard = false"
+                class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity">
+            </div>
+
+            <!-- Dashboard Slide-in Container -->
+            <div class="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10">
+                <div 
+                    x-show="openDashboard"
+                    x-transition:enter="transform transition ease-in-out duration-300 sm:duration-500"
+                    x-transition:enter-start="translate-x-full"
+                    x-transition:enter-end="translate-x-0"
+                    x-transition:leave="transform transition ease-in-out duration-300 sm:duration-500"
+                    x-transition:leave-start="translate-x-0"
+                    x-transition:leave-end="translate-x-full"
+                    class="pointer-events-auto w-screen max-w-2xl">
+                    
+                    <div class="flex h-full flex-col bg-white shadow-2xl">
+                        <!-- Drawer Header -->
+                        <div class="border-b border-slate-100 bg-slate-50 px-6 py-5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2.5">
+                                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
+                                        <ion-icon name="finger-print-outline" class="text-lg"></ion-icon>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-slate-900">Resident Services Dashboard</h3>
+                                </div>
+                                <button 
+                                    @click="openDashboard = false" 
+                                    class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-500 transition-all active:scale-95">
+                                    <ion-icon name="close" class="text-2xl"></ion-icon>
+                                </button>
+                            </div>
+
+                            <!-- Nav Tabs inside Drawer -->
+                            <div class="mt-6 flex space-x-1 rounded-xl bg-slate-200/60 p-1 text-xs font-semibold">
+                                <button 
+                                    @click="activeTab = 'request'"
+                                    :class="activeTab === 'request' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:bg-white/40 hover:text-slate-900'"
+                                    class="flex-1 py-2.5 text-center rounded-lg transition-all duration-150">
+                                    Request Docs
+                                </button>
+                                <button 
+                                    @click="activeTab = 'report'"
+                                    :class="activeTab === 'report' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:bg-white/40 hover:text-slate-900'"
+                                    class="flex-1 py-2.5 text-center rounded-lg transition-all duration-150">
+                                    Report Issue
+                                </button>
+                                <button 
+                                    @click="activeTab = 'officials'"
+                                    :class="activeTab === 'officials' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:bg-white/40 hover:text-slate-900'"
+                                    class="flex-1 py-2.5 text-center rounded-lg transition-all duration-150">
+                                    Official Directory
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Drawer Body Content -->
+                        <div class="flex-1 overflow-y-auto px-6 py-6">
+                            
+                            <!-- TAB: Request Documents -->
+                            <div x-show="activeTab === 'request'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6">
+                                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-xl">
+                                    <h4 class="text-sm font-semibold text-blue-900">Document Processing</h4>
+                                    <p class="text-xs text-blue-700 mt-0.5 leading-relaxed">Most requests are prepared within 24 to 48 hours. Please bring a valid ID and proof of residency upon pickup.</p>
+                                </div>
+
+                                <form id="requestForm" class="space-y-4">
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Full Name</label>
+                                        <input type="text" required placeholder="Juan Dela Cruz" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Contact</label>
+                                        <input type="text" required placeholder="E.g., 09xxxxxxxxx" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all">
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Document Type</label>
+                                            <select class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all">
+                                                <option>Barangay Clearance</option>
+                                                <option>Certificate of Indigency</option>
+                                                <option>Certificate of Residency</option>
+                                                <option>Barangay ID Card</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Purok (Zone)</label>
+                                            <select class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all">
+                                                <option>Purok 1</option>
+                                                <option>Purok 2</option>
+                                                <option>Purok 3</option>
+                                                <option>Purok 4</option>
+                                                <option>Purok 5</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Purpose</label>
+                                        <textarea rows="3" required placeholder="E.g., Employment requirement, Bank application, etc." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all"></textarea>
+                                    </div>
+                                    <button type="submit" class="w-full rounded-xl bg-blue-600 py-3.5 text-center text-sm font-semibold text-white shadow-md hover:bg-blue-700 active:scale-[0.98] transition-all">
+                                        Submit Request
+                                    </button>
+                                </form>
+                            </div>
+                            <script>
+                                document.getElementById('requestForm').addEventListener('submit', function(e) {
+                                    e.preventDefault();
+                                    alert('Your Report has been submitted successfully!');
+                                    this.reset();
+                                });
+                                
+                            const formData = {
+                                type: documentType,
+                                name: fullName,
+                                contact: contactNumber,
+                                purok: purok,
+                                purpose: purpose
+                            };
+
+                            const response = await fetch('https://localhost:27017', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify(formData)
+                            });
+
+                            if (response.ok) {
+                                alert('Your request has been submitted successfully!');
+                                this.reset();
+                            } else {
+                                alert('There was an error submitting your request. Please try again later.');
+                            }
+                            </script>
+
+
+                            <!-- TAB: Submit Report -->
+                            <div x-show="activeTab === 'report'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6">
+                                <form id="reportForm" class="space-y-4">
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Issue Classification</label>
+                                        <select class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all">
+                                            <option>Streetlight Malfunction</option>
+                                            <option>Garbage Collection Delay</option>
+                                            <option>Public Disturbance / Noise</option>
+                                            <option>Stray Animal Complaint</option>
+                                            <option>Road Obstruction</option>
+                                            <option>Road Accident</option>
+                                            <option>Emergency</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Name of Reportee</label>
+                                        <input type="text" required placeholder="E.g., Juan Dela Cruz" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Contact</label>
+                                        <input type="text" required placeholder="E.g., 09xxxxxxxxx" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Location / Landmarks</label>
+                                        <input type="text" required placeholder="E.g., In front of Purok 3 Sari-sari store" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Incident Description</label>
+                                        <textarea rows="3" required placeholder="Describe the concern clearly with as much detail as possible..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all"></textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Photo Attachment (Optional)</label>
+                                        <div class="flex items-center justify-center w-full border-2 border-dashed border-slate-200 rounded-xl p-4 hover:bg-slate-50 cursor-pointer">
+                                            <div class="text-center">
+                                                <ion-icon name="cloud-upload-outline" class="text-2xl text-slate-400 mb-1"></ion-icon>
+                                                <p class="text-xs text-slate-500">Click to upload issue photo</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="w-full rounded-xl bg-slate-900 py-3.5 text-center text-sm font-semibold text-white shadow-md hover:bg-slate-800 active:scale-[0.98] transition-all">
+                                        Send Barangay Report
+                                    </button>
+                                </form>
+                            </div>
+                            <script>
+                                document.getElementById('requestForm').addEventListener('submit', function(e) {
+                                    e.preventDefault();
+                                    alert('Your Report has been submitted successfully!');
+                                    this.reset();
+                                });
+                                
+                            const formData2 = {
+                                type: issueClassification,
+                                name: reporteeName,
+                                contact: contactNumber,
+                                location: locationLandmarks,
+                                description: incidentDescription
+                            };
+
+                            const response2 = await fetch('https://localhost:27017/api/submit', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify(formData)
+                            });
+
+                            if (response.ok) {
+                                alert('Your request has been submitted successfully!');
+                                this.reset();
+                            } else {
+                                alert('There was an error submitting your request. Please try again later.');
+                            }
+                            </script>
+                            <!-- TAB: Official Directory -->
+                            <div x-show="activeTab === 'officials'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-data="{ directorySection: 'elected' }" class="space-y-6">
+                                <!-- Directory Sub-tabs -->
+                                <div class="flex space-x-1 border-b border-slate-100 text-xs font-bold">
+                                    <button @click="directorySection = 'elected'" :class="directorySection === 'elected' ? 'border-b-2 border-blue-600 text-blue-600' : 'text-slate-400 hover:text-slate-600'" class="pb-2 px-1">Elected</button>
+                                    <button @click="directorySection = 'sk'" :class="directorySection === 'sk' ? 'border-b-2 border-blue-600 text-blue-600' : 'text-slate-400 hover:text-slate-600'" class="pb-2 px-1">SK (Youth)</button>
+                                    <button @click="directorySection = 'bpso'" :class="directorySection === 'bpso' ? 'border-b-2 border-blue-600 text-blue-600' : 'text-slate-400 hover:text-slate-600'" class="pb-2 px-1">BPSO (Tanod)</button>
+                                    <button @click="directorySection = 'executive'" :class="directorySection === 'executive' ? 'border-b-2 border-blue-600 text-blue-600' : 'text-slate-400 hover:text-slate-600'" class="pb-2 px-1">Executive Officers</button>
+                                </div>
+
+                                <!-- Directory Lists with conditional layouts -->
+                                <div class="space-y-4">
+                                    <!-- SUB-TAB: Elected Officials -->
+                                    <template x-if="directorySection === 'elected'">
+                                        <div class="space-y-3">
+                                            <div class="flex items-center space-x-4 p-3 bg-slate-50 rounded-xl border border-slate-100">
+                                                <div class="h-11 w-11 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm">PB</div>
+                                                <div>
+                                                    <h5 class="text-sm font-bold text-slate-900">Hon. Alejandro Cuizon</h5>
+                                                    <p class="text-xs text-slate-500">Punong Barangay (Captain)</p>
+                                                </div>
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-3">
+                                                <div class="p-3 bg-white rounded-xl border border-slate-100">
+                                                    <h5 class="text-xs font-bold text-slate-900">Isabelita J. Buyco</h5>
+                                                    <p class="text-[10px] text-slate-400">Kagawad </p>
+                                                </div>
+                                                <div class="p-3 bg-white rounded-xl border border-slate-100">
+                                                    <h5 class="text-xs font-bold text-slate-900">J. Abraham J. Valle</h5>
+                                                    <p class="text-[10px] text-slate-400">Kagawad</p>
+                                                </div>
+                                                <div class="p-3 bg-white rounded-xl border border-slate-100">
+                                                    <h5 class="text-xs font-bold text-slate-900">Antonio B. Dacanay</h5>
+                                                    <p class="text-[10px] text-slate-400">Kagawad</p>
+                                                </div>
+                                                <div class="p-3 bg-white rounded-xl border border-slate-100">
+                                                    <h5 class="text-xs font-bold text-slate-900">Mowie Wowie V. Cordez</h5>
+                                                    <p class="text-[10px] text-slate-400">Kagawad</p>
+                                                </div>
+                                                <div class="p-3 bg-white rounded-xl border border-slate-100">
+                                                    <h5 class="text-xs font-bold text-slate-900">Maritess B. Roxas</h5>
+                                                    <p class="text-[10px] text-slate-400">Kagawad</p>
+                                                </div>
+                                                <div class="p-3 bg-white rounded-xl border border-slate-100">
+                                                    <h5 class="text-xs font-bold text-slate-900">Carmencita C. Balocating</h5>
+                                                    <p class="text-[10px] text-slate-400">Kagawad</p>
+                                                </div>
+                                                <div class="p-3 bg-white rounded-xl border border-slate-100">
+                                                    <h5 class="text-xs font-bold text-slate-900">Josephine C. Jarabelo</h5>
+                                                    <p class="text-[10px] text-slate-400">Kagawad</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+
+                                    <!-- SUB-TAB: SK Officials -->
+                                    <template x-if="directorySection === 'sk'">
+                                        <div class="space-y-3">
+                                            <div class="flex items-center space-x-4 p-3 bg-slate-50 rounded-xl border border-slate-100">
+                                                <div class="h-11 w-11 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-sm">SK</div>
+                                                <div>
+                                                    <h5 class="text-sm font-bold text-slate-900">Hon. Christiane Jayson C. Paras</h5>
+                                                    <p class="text-xs text-slate-500">SK Chairperson</p>
+                                                </div>
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-3">
+                                                <div class="p-3 bg-white rounded-xl border border-slate-100">
+                                                    <h5 class="text-xs font-bold text-slate-900">Leanne Juico</h5>
+                                                    <p class="text-[10px] text-slate-400">SK Kagawad</p>
+                                                </div>
+                                                <div class="p-3 bg-white rounded-xl border border-slate-100">
+                                                    <h5 class="text-xs font-bold text-slate-900">Keanu Reyes</h5>
+                                                    <p class="text-[10px] text-slate-400">SK Kagawad</p>
+                                                </div>
+                                                <div class="p-3 bg-white rounded-xl border border-slate-100">
+                                                    <h5 class="text-xs font-bold text-slate-900">Jullana Florencio</h5>
+                                                    <p class="text-[10px] text-slate-400">SK Kagawad</p>
+                                                </div>
+                                                <div class="p-3 bg-white rounded-xl border border-slate-100">
+                                                    <h5 class="text-xs font-bold text-slate-900">Gerard Cuadra</h5>
+                                                    <p class="text-[10px] text-slate-400">SK Kagawad</p>
+                                                </div>
+                                                <div class="p-3 bg-white rounded-xl border border-slate-100">
+                                                    <h5 class="text-xs font-bold text-slate-900">Grace Fabillar</h5>
+                                                    <p class="text-[10px] text-slate-400">SK Kagawad</p>
+                                                </div>
+                                                <div class="p-3 bg-white rounded-xl border border-slate-100">
+                                                    <h5 class="text-xs font-bold text-slate-900">Emaruth Lara</h5>
+                                                    <p class="text-[10px] text-slate-400">SK Kagawad</p>
+                                                </div>
+                                                <div class="p-3 bg-white rounded-xl border border-slate-100">
+                                                    <h5 class="text-xs font-bold text-slate-900">Christine Allado</h5>
+                                                    <p class="text-[10px] text-slate-400">SK Kagawad</p>
+                                                </div>
+                                                <div class="p-3 bg-white rounded-xl border border-slate-100">
+                                                    <h5 class="text-xs font-bold text-slate-900">Remmier Torres</h5>
+                                                    <p class="text-[10px] text-slate-400">SK Treasurer</p>
+                                                </div>
+                                                <div class="p-3 bg-white rounded-xl border border-slate-100">
+                                                    <h5 class="text-xs font-bold text-slate-900">Keanu Reyes</h5>
+                                                    <p class="text-[10px] text-slate-400">SK Kagawad</p>
+                                                </div>
+                                                <div class="p-3 bg-white rounded-xl border border-slate-100">
+                                                    <h5 class="text-xs font-bold text-slate-900"></h5>
+                                                    <p class="text-[10px] text-slate-400">SK Treasurer</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+
+                                    <!-- SUB-TAB: BPSO -->
+                                    <template x-if="directorySection === 'bpso'">
+                                        <div class="space-y-3">
+                                            <div class="flex items-center space-x-4 p-3 bg-slate-50 rounded-xl border border-slate-100">
+                                                <div class="h-11 w-11 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">CO</div>
+                                                <div>
+                                                    <h5 class="text-sm font-bold text-slate-900">Benson Bong Paras</h5>
+                                                    <p class="text-xs text-slate-500">Executive Officer</p>
+                                                </div>
+                                            </div>
+                                            <p class="text-[11px] text-slate-400 italic">For urgent safety concerns, local desk officers are stationed round-the-clock at the patrol base.</p>
+                                        </div>
+                                    </template>
+
+                                    <!-- SUB-TAB: Executive Officers -->
+                                    <template x-if="directorySection === 'executive'">
+                                        <div class="space-y-3">
+                                            <div class="flex items-center space-x-4 p-3 bg-slate-50 rounded-xl border border-slate-100">
+                                                <div class="h-11 w-11 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-sm">BS</div>
+                                                <div>
+                                                    <h5 class="text-sm font-bold text-slate-900"></h5>
+                                                    <p class="text-xs text-slate-500">Barangay Secretary</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center space-x-4 p-3 bg-slate-50 rounded-xl border border-slate-100">
+                                                <div class="h-11 w-11 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-sm">BT</div>
+                                                <div>
+                                                    <h5 class="text-sm font-bold text-slate-900"></h5>
+                                                    <p class="text-xs text-slate-500">Barangay Treasurer</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Footer -->
+    <footer class="border-t border-slate-200 bg-white py-12 px-6">
+        <div class="mx-auto max-w-7xl flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="text-center md:text-left">
+                <span class="text-xs font-bold tracking-wider text-slate-400 uppercase">Barangay Milagrosa Portal</span>
+                <p class="text-sm text-slate-500 mt-1">© 2026 Republic of the Philippines. Local Government Unit. 32 D. Tirona St. Project 4, Quezon City  8-2824-485, 8-2739-974   newbarangaymilagrosa@gmail.com </p>
+            </div>
+            <p class="text-xs text-slate-400">Built to ensure quick, transparent governance access.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

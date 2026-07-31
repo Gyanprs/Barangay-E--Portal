@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barangay Milagrosa — Staff Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased"
+      x-data="adminApp()" x-init="init()">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 w-full border-b border-slate-200 bg-white/90 backdrop-blur-md">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+            <div class="flex items-center space-x-3">
+                <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white">
+                    <ion-icon name="shield-checkmark-outline" class="text-lg"></ion-icon>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold tracking-tight text-slate-900 leading-tight">Barangay Milagrosa</h1>
+                    <p class="text-xs text-slate-500">Staff Submissions Dashboard</p>
+                </div>
+            </div>
+            <button @click="loadAll()"
+                    class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 active:scale-95 transition-all">
+                <ion-icon name="refresh-outline" :class="loading ? 'animate-spin' : ''"></ion-icon>
+                Refresh
+            </button>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-6 py-8">
+
+        <!-- Summary cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Requests</p>
+                <p class="text-2xl font-extrabold text-slate-900 mt-1" x-text="requests.length"></p>
+            </div>
+            <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Reports</p>
+                <p class="text-2xl font-extrabold text-slate-900 mt-1" x-text="reports.length"></p>
+            </div>
+            <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pending Items</p>
+                <p class="text-2xl font-extrabold text-amber-600 mt-1" x-text="pendingCount"></p>
+            </div>
+            <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Resolved / Approved</p>
+                <p class="text-2xl font-extrabold text-emerald-600 mt-1" x-text="resolvedCount"></p>
+            </div>
+        </div>
+
+        <!-- Tabs + search -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
+            <div class="flex space-x-1 rounded-xl bg-slate-200/60 p-1 text-sm font-semibold w-fit">
+                <button @click="activeTab = 'requests'"
+                        :class="activeTab === 'requests' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                        class="px-4 py-2 rounded-lg transition-all">
+                    Document Requests
+                </button>
+                <button @click="activeTab = 'reports'"
+                        :class="activeTab === 'reports' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                        class="px-4 py-2 rounded-lg transition-all">
+                    Issue Reports
+                </button>
+                <button @click="activeTab = 'bulletins'"
+                        :class="activeTab === 'bulletins' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                        class="px-4 py-2 rounded-lg transition-all">
+                    Bulletins
+                </button>
+            </div>
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+                <button x-show="activeTab === 'bulletins'" x-cloak @click="openBulletinModal()"
+                        class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 active:scale-95 transition-all whitespace-nowrap">
+                    <ion-icon name="add-outline" class="text-lg"></ion-icon>
+                    New Bulletin
+                </button>
+                <div class="relative w-full sm:w-72" x-show="activeTab !== 'bulletins'">
+                    <ion-icon name="search-outline" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></ion-icon>
+                    <input type="text" x-model="search" placeholder="Search by name or contact..."
+                           class="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-4 py-2.5 text-sm placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all">
+                </div>
+            </div>
+        </div>
+
+        <!-- Error banner -->
+        <div x-show="errorMsg" x-cloak class="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            <span x-text="errorMsg"></span> — check that the server is running at <code x-text="apiBase"></code>.
+        </div>
+
+        <!-- Document Requests table -->
+        <div x-show="activeTab === 'requests'" x-cloak class="rounded-2xl border border-slate-100 bg-white shadow-sm overflow-hidden">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <tr>
+                        <th class="px-5 py-3">Full Name</th>
+                        <th class="px-5 py-3">Contact</th>
+                        <th class="px-5 py-3">Document Type</th>
+                        <th class="px-5 py-3">Purok</th>
+                        <th class="px-5 py-3">Purpose</th>
+                        <th class="px-5 py-3">Submitted</th>
+                        <th class="px-5 py-3">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <template x-for="r in filteredRequests" :key="r._id">
+                        <tr class="hover:bg-slate-50/60">
+                            <td class="px-5 py-3 font-semibold text-slate-900" x-text="r.fullName || '—'"></td>
+                            <td class="px-5 py-3 text-slate-600" x-text="r.contact || '—'"></td>
+                            <td class="px-5 py-3 text-slate-600" x-text="r.docType || '—'"></td>
+                            <td class="px-5 py-3 text-slate-600" x-text="r.purok || '—'"></td>
+                            <td class="px-5 py-3 text-slate-600 max-w-xs truncate" :title="r.purpose" x-text="r.purpose || '—'"></td>
+                            <td class="px-5 py-3 text-slate-500 whitespace-nowrap" x-text="formatDate(r.createdAt)"></td>
+                            <td class="px-5 py-3">
+                                <select :value="r.status"
+                                        @change="updateStatus('request', r._id, $event.target.value)"
+                                        :class="statusClass(r.status)"
+                                        class="rounded-lg border-0 text-xs font-bold px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                    <option>Pending</option>
+                                    <option>Approved</option>
+                                    <option>Ready for Pickup</option>
+                                    <option>Rejected</option>
+                                </select>
+                            </td>
+                        </tr>
+                    </template>
+                    <tr x-show="!loading && filteredRequests.length === 0">
+                        <td colspan="7" class="px-5 py-10 text-center text-slate-400">No document requests to show.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Issue Reports table -->
+        <div x-show="activeTab === 'reports'" x-cloak class="rounded-2xl border border-slate-100 bg-white shadow-sm overflow-hidden">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <tr>
+                        <th class="px-5 py-3">Reportee</th>
+                        <th class="px-5 py-3">Contact</th>
+                        <th class="px-5 py-3">Issue Type</th>
+                        <th class="px-5 py-3">Location</th>
+                        <th class="px-5 py-3">Description</th>
+                        <th class="px-5 py-3">Submitted</th>
+                        <th class="px-5 py-3">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <template x-for="r in filteredReports" :key="r._id">
+                        <tr class="hover:bg-slate-50/60">
+                            <td class="px-5 py-3 font-semibold text-slate-900" x-text="r.reporterName || '—'"></td>
+                            <td class="px-5 py-3 text-slate-600" x-text="r.contact || '—'"></td>
+                            <td class="px-5 py-3 text-slate-600" x-text="r.issueType || '—'"></td>
+                            <td class="px-5 py-3 text-slate-600" x-text="r.location || '—'"></td>
+                            <td class="px-5 py-3 text-slate-600 max-w-xs truncate" :title="r.description" x-text="r.description || '—'"></td>
+                            <td class="px-5 py-3 text-slate-500 whitespace-nowrap" x-text="formatDate(r.createdAt)"></td>
+                            <td class="px-5 py-3">
+                                <select :value="r.status"
+                                        @change="updateStatus('submit', r._id, $event.target.value)"
+                                        :class="statusClass(r.status)"
+                                        class="rounded-lg border-0 text-xs font-bold px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                    <option>Pending</option>
+                                    <option>In Progress</option>
+                                    <option>Resolved</option>
+                                    <option>Rejected</option>
+                                </select>
+                            </td>
+                        </tr>
+                    </template>
+                    <tr x-show="!loading && filteredReports.length === 0">
+                        <td colspan="7" class="px-5 py-10 text-center text-slate-400">No issue reports to show.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Bulletins management -->
+        <div x-show="activeTab === 'bulletins'" x-cloak class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <template x-for="b in bulletins" :key="b._id">
+                <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm flex flex-col">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="inline-flex h-9 w-9 items-center justify-center rounded-lg"
+                             :class="[colorClasses(b.color).bg, colorClasses(b.color).text]">
+                            <ion-icon :name="b.icon || 'megaphone-outline'" class="text-lg"></ion-icon>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button @click="openBulletinModal(b)" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-all">
+                                <ion-icon name="create-outline" class="text-base"></ion-icon>
+                            </button>
+                            <button @click="deleteBulletin(b._id)" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-all">
+                                <ion-icon name="trash-outline" class="text-base"></ion-icon>
+                            </button>
+                        </div>
+                    </div>
+                    <span class="text-xs font-semibold uppercase tracking-wider block mb-1" :class="colorClasses(b.color).text" x-text="b.category"></span>
+                    <h4 class="text-sm font-bold text-slate-900" x-text="b.title"></h4>
+                    <p class="text-xs text-slate-500 mt-1.5 leading-relaxed flex-1" x-text="b.description"></p>
+                    <p class="text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-50" x-text="formatDate(b.createdAt)"></p>
+                </div>
+            </template>
+            <div x-show="!loading && bulletins.length === 0" class="col-span-full text-center text-slate-400 py-12">
+                No bulletins yet — click "New Bulletin" to post the first one.
+            </div>
+        </div>
+
+        <!-- Bulletin add/edit modal -->
+        <div x-show="showBulletinModal" x-cloak class="fixed inset-0 z-40 flex items-center justify-center p-4">
+            <div class="absolute inset-0 bg-slate-900/50" @click="showBulletinModal = false"></div>
+            <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-slate-900" x-text="editingId ? 'Edit Bulletin' : 'New Bulletin'"></h3>
+                    <button @click="showBulletinModal = false" class="text-slate-400 hover:text-slate-600">
+                        <ion-icon name="close" class="text-2xl"></ion-icon>
+                    </button>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Title</label>
+                    <input type="text" x-model="form.title" placeholder="E.g., Free Vaccination Drive"
+                           class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Category label</label>
+                    <input type="text" x-model="form.category" placeholder="E.g., Health Advisory"
+                           class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Description</label>
+                    <textarea x-model="form.description" rows="3" placeholder="Details residents need to know..."
+                              class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Icon</label>
+                        <select x-model="form.icon" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                            <option value="megaphone-outline">Megaphone</option>
+                            <option value="medkit-outline">Health / Medical</option>
+                            <option value="rainy-outline">Weather / Hazard</option>
+                            <option value="ribbon-outline">Youth / SK</option>
+                            <option value="warning-outline">Warning</option>
+                            <option value="calendar-outline">Event</option>
+                            <option value="water-outline">Flooding / Drainage</option>
+                            <option value="construct-outline">Construction / Maintenance</option>
+                            <option value="school-outline">Education</option>
+                            <option value="paw-outline">Animal Control</option>
+                            <option value="shield-checkmark-outline">Safety / Security</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Color</label>
+                        <div class="flex items-center gap-2 pt-1">
+                            <template x-for="c in ['emerald','blue','purple','amber','rose','slate']" :key="c">
+                                <button type="button" @click="form.color = c"
+                                        class="h-7 w-7 rounded-full border-2 transition-all"
+                                        :class="[colorClasses(c).bg, form.color === c ? 'border-slate-900' : 'border-transparent']">
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button @click="showBulletinModal = false"
+                            class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-all">
+                        Cancel
+                    </button>
+                    <button @click="saveBulletin()"
+                            class="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-all">
+                        <span x-text="editingId ? 'Save Changes' : 'Post Bulletin'"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        function adminApp() {
+            return {
+                apiBase: 'http://localhost:3000',
+                activeTab: 'requests',
+                requests: [],
+                reports: [],
+                bulletins: [],
+                search: '',
+                loading: false,
+                errorMsg: '',
+
+                showBulletinModal: false,
+                editingId: null,
+                form: { title: '', category: '', description: '', icon: 'megaphone-outline', color: 'blue' },
+
+                init() {
+                    this.loadAll();
+                },
+
+                async loadAll() {
+                    this.loading = true;
+                    this.errorMsg = '';
+                    try {
+                        const [reqRes, repRes, bullRes] = await Promise.all([
+                            fetch(`${this.apiBase}/api/request`),
+                            fetch(`${this.apiBase}/api/submit`),
+                            fetch(`${this.apiBase}/api/bulletins`)
+                        ]);
+                        if (!reqRes.ok || !repRes.ok || !bullRes.ok) throw new Error('Server responded with an error');
+                        this.requests = await reqRes.json();
+                        this.reports = await repRes.json();
+                        this.bulletins = await bullRes.json();
+                    } catch (err) {
+                        console.error(err);
+                        this.errorMsg = 'Could not load data';
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                openBulletinModal(bulletin = null) {
+                    if (bulletin) {
+                        this.editingId = bulletin._id;
+                        this.form = {
+                            title: bulletin.title,
+                            category: bulletin.category,
+                            description: bulletin.description,
+                            icon: bulletin.icon || 'megaphone-outline',
+                            color: bulletin.color || 'blue'
+                        };
+                    } else {
+                        this.editingId = null;
+                        this.form = { title: '', category: '', description: '', icon: 'megaphone-outline', color: 'blue' };
+                    }
+                    this.showBulletinModal = true;
+                },
+
+                async saveBulletin() {
+                    if (!this.form.title.trim() || !this.form.description.trim()) {
+                        alert('Title and description are required.');
+                        return;
+                    }
+                    try {
+                        const url = this.editingId
+                            ? `${this.apiBase}/api/bulletins/${this.editingId}`
+                            : `${this.apiBase}/api/bulletins`;
+                        const method = this.editingId ? 'PUT' : 'POST';
+                        const res = await fetch(url, {
+                            method,
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(this.form)
+                        });
+                        if (!res.ok) throw new Error('Save failed');
+                        this.showBulletinModal = false;
+                        await this.loadAll();
+                    } catch (err) {
+                        console.error(err);
+                        alert('Could not save the bulletin. Please try again.');
+                    }
+                },
+
+                async deleteBulletin(id) {
+                    if (!confirm('Delete this bulletin? This cannot be undone.')) return;
+                    try {
+                        const res = await fetch(`${this.apiBase}/api/bulletins/${id}`, { method: 'DELETE' });
+                        if (!res.ok) throw new Error('Delete failed');
+                        this.bulletins = this.bulletins.filter(b => b._id !== id);
+                    } catch (err) {
+                        console.error(err);
+                        alert('Could not delete the bulletin. Please try again.');
+                    }
+                },
+
+                async updateStatus(kind, id, status) {
+                    const endpoint = kind === 'request' ? 'request' : 'submit';
+                    try {
+                        const res = await fetch(`${this.apiBase}/api/${endpoint}/${id}`, {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ status })
+                        });
+                        if (!res.ok) throw new Error('Update failed');
+                        const updated = await res.json();
+                        const list = kind === 'request' ? this.requests : this.reports;
+                        const idx = list.findIndex(item => item._id === id);
+                        if (idx !== -1) list[idx].status = updated.status;
+                    } catch (err) {
+                        console.error(err);
+                        alert('Could not update status. Please try again.');
+                        this.loadAll();
+                    }
+                },
+
+                get pendingCount() {
+                    return [...this.requests, ...this.reports].filter(i => i.status === 'Pending').length;
+                },
+
+                get resolvedCount() {
+                    return [...this.requests, ...this.reports].filter(
+                        i => ['Approved', 'Resolved', 'Ready for Pickup'].includes(i.status)
+                    ).length;
+                },
+
+                get filteredRequests() {
+                    const q = this.search.trim().toLowerCase();
+                    if (!q) return this.requests;
+                    return this.requests.filter(r =>
+                        (r.fullName || '').toLowerCase().includes(q) ||
+                        (r.contact || '').toLowerCase().includes(q)
+                    );
+                },
+
+                get filteredReports() {
+                    const q = this.search.trim().toLowerCase();
+                    if (!q) return this.reports;
+                    return this.reports.filter(r =>
+                        (r.reporterName || '').toLowerCase().includes(q) ||
+                        (r.contact || '').toLowerCase().includes(q)
+                    );
+                },
+
+                statusClass(status) {
+                    const map = {
+                        'Pending': 'bg-amber-50 text-amber-700',
+                        'Approved': 'bg-emerald-50 text-emerald-700',
+                        'Ready for Pickup': 'bg-blue-50 text-blue-700',
+                        'In Progress': 'bg-blue-50 text-blue-700',
+                        'Resolved': 'bg-emerald-50 text-emerald-700',
+                        'Rejected': 'bg-rose-50 text-rose-700'
+                    };
+                    return map[status] || 'bg-slate-100 text-slate-600';
+                },
+
+                colorClasses(color) {
+                    const map = {
+                        emerald: { bg: 'bg-emerald-50', text: 'text-emerald-600' },
+                        blue: { bg: 'bg-blue-50', text: 'text-blue-600' },
+                        purple: { bg: 'bg-purple-50', text: 'text-purple-600' },
+                        amber: { bg: 'bg-amber-50', text: 'text-amber-600' },
+                        rose: { bg: 'bg-rose-50', text: 'text-rose-600' },
+                        slate: { bg: 'bg-slate-100', text: 'text-slate-600' }
+                    };
+                    return map[color] || map.blue;
+                },
+
+                formatDate(d) {
+                    if (!d) return '—';
+                    return new Date(d).toLocaleString('en-PH', {
+                        month: 'short', day: 'numeric', year: 'numeric',
+                        hour: '2-digit', minute: '2-digit'
+                    });
+                }
+            };
+        }
+    </script>
+</body>
+</html>
